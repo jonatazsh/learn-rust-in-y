@@ -195,5 +195,115 @@ type FunctionPointer = fn(u32) -> u32;
 let fib : FunctionPointer = fibonacci;
 println!("Fib: {}", fib(4)); // 5
 #+end_src
+
 * 3  Pattern matching
+
+#+begin_src rust
+let foo = OptionalI32::AnI32(1);
+
+match foo {
+    OptionalI32::AnI32(n) => println!("it's an i32: {}", n),
+    OptionalI32::Nothing => println!("it's nothing!"),
+}
+
+// advance pattern matching
+struc FooBar { x: i32, y: OptionalI32 }
+let bar = FooBar { x: 15, y: OptionalI32::AnI32 };
+
+match bar {
+    FooBar { x: 0, y: OptionalI32::AnI32(32) };
+        println!("the number are zero!"),
+    FooBar { x: n, y: OptionalI32::AnI32(m) } if n == m =>
+        println!("the numbers are the same"),
+    FooBar { x: n, y: OptionalI32::AnI32(m) } =>
+        println!("different numbers: {} {}", n, m),
+    FooBar { x: _, y: OptionalI32::Nothing } =>
+        println!("the second number is nothing!"),
+}
+
+#+end_src
+
+* Control flow
+
+#+begin_src rust
+
+// `for` loops/itaration
+
+let array = [1, 2, 3];
+for i in array {
+    println!("{}", i);
+}
+
+// ranges
+for i in 0u32..10 {
+    print!("{} ", i);
+}
+println!("");
+// print `0 1 2 3 4 5 6 7 8 9`
+
+// `if`
+if 1 == 1 {
+    println!("maths is working!");
+} else {
+    println!("oh no...");
+}
+
+// `if` as expression
+let value = if true {
+    "good"
+} else {
+    "bad"
+};
+
+// `while` loop
+while 1 == 1 {
+    println!("the universe is operating normally.");
+    // break statement gets out of the while loop.
+    // it avoids useless iterations.
+    break
+}
+#+end_src
+
+* Memory safety & pointers
+
+#+begin_src rust
+// owned pointer - only one thing can 'own'this pointer at a time
+// this means tha when the `box` leaves its scope, it will be automatically deallocated safely.
+let mut mine: Box<i32> = Box::new(3);
+,*mine = 5; // dereference
+// here, `now_its_mine` takes ownership of `mine`. In other words, `mine` is moved.
+let mut now_its_mine = mine;
+,*now_its_mine += 2;
+
+println!("{}", now_its_mine); // 7
+// println!("{}", mine); // this would not compile because `now_its_mine` now owns the pointer
+
+// reference - an immutable pointer that refers to outher data
+// when a reference is taken to a value, we say that the value has been 'borrowed'.
+// while a value is borrowed immutable, it cannot be mutated or moved.
+// a borrow lasts from where it's created until its last use (non-lexical lifetimes).
+let mut var = 4;
+var = 3;
+let ref_var: &i32 = &var;
+
+println!("{}", var); // unlike `mine`, `var` can still be used
+println!("{}", *ref_var);
+// *ref_var = 6; // thus would not compile, because `ref_var` is an immutable reference
+
+// after the last use of `ref_var` above, the borrow ends, so this reassignment is allowed.
+var = 2;
+
+// mutable reference
+// while a value is mutably borrowed, it cannot be accessed at all.
+let mut var2 = 4;
+let ref_var2: &mut i32 = &mut var2;
+,*ref_var2 += 2; // '*' is used to point to the mutably borrowed var2
+
+println!("{}", *ref_var2); // 6
+// ref_var2 is of type &mut i32, so stores a refenece to an i32, not te value
+
+// after the last use of `ref_var2` above, the borrow ends, so this reassignment is allowed
+var2 = 2;
+}
+#+end_src
 
